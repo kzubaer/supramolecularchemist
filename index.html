@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. [Your Name] | Supramolecular Chemist</title>
+    
+    <!-- Tailwind CSS v3.4+ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js v3.14+ -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- GSAP v3.12+ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <!-- AOS v3.0 -->
+    <link href="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@3.0.0-beta.6/dist/aos.js"></script>
+    
+    <!-- Font Awesome 6.6+ -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #7c3aed;      /* Violet-600 */
+            --primary-dark: #6d28d9;
+            --secondary: #ec4899;    /* Pink-500 */
+            --accent: #fbbf24;       /* Amber-400 */
+            --dark: #0f172a;
+            --light: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0a1a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e1b4b; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        .glass {
+            background: rgba(139, 92, 246, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+        }
+
+        .card-hover {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card-hover:hover {
+            transform: translateY(-16px) scale(1.03);
+            box-shadow: 0 30px 60px -12px rgba(124, 58, 237, 0.4);
+            border-color: #c4b5fd;
+        }
+
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(45deg, #7c3aed, #ec4899);
+        }
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            transform: rotate(30deg);
+            transition: transform 0.7s;
+        }
+        .btn-glow:hover::before {
+            transform: rotate(30deg) translate(50%, 50%);
+        }
+
+        #supra-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .host-guest {
+            fill: #ec4899;
+            stroke: #f472b6;
+            stroke-width: 2;
+        }
+        .host-ring {
+            stroke: #c4b5fd;
+            stroke-width: 3;
+            fill: none;
+        }
+        .guest-dot {
+            fill: #fbbf24;
+        }
+    </style>
+</head>
+<body class="min-h-screen" x-data="{ mobileMenu: false, activeModal: null }">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-purple-500/30" x-data="{ scrolled: false }" @scroll.window="scrolled = window.pageYOffset > 50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-7 h-7 text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="8" stroke-width="2"/>
+                        <circle cx="12" cy="12" r="4" stroke-width="2"/>
+                        <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                        <circle cx="16" cy="16" r="1.5" fill="currentColor"/>
+                    </svg>
+                    <span class="text-violet-200 font-bold text-lg">Dr. [Your Name]</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#about" class="text-violet-200 hover:text-amber-300 transition-colors font-medium">About</a>
+                    <a href="#research" class="text-violet-200 hover:text-amber-300 transition-colors font-medium">Research</a>
+                    <a href="#publications" class="text-violet-200 hover:text-amber-300 transition-colors font-medium">Publications</a>
+                    <a href="#contact" class="text-violet-200 hover:text-amber-300 transition-colors font-medium">Contact</a>
+                </div>
+
+                <button @click="mobileMenu = !mobileMenu" class="md:hidden text-violet-200">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="mobileMenu" x-transition class="md:hidden glass">
+            <div class="px-4 pt-2 pb-3 space-y-1">
+                <a href="#about" @click="mobileMenu = false" class="block px-3 py-2 text-violet-200 hover:bg-violet-500/20 rounded-lg">About</a>
+                <a href="#research" @click="mobileMenu = false" class="block px-3 py-2 text-violet-200 hover:bg-violet-500/20 rounded-lg">Research</a>
+                <a href="#publications" @click="mobileMenu = false" class="block px-3 py-2 text-violet-200 hover:bg-violet-500/20 rounded-lg">Publications</a>
+                <a href="#contact" @click="mobileMenu = false" class="block px-3 py-2 text-violet-200 hover:bg-violet-500/20 rounded-lg">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section: Supramolecular Host-Guest Dance -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-purple-900 via-violet-900 to-pink-900">
+        <div class="absolute inset-0 bg-black opacity-40"></div>
+        <canvas id="supra-canvas"></canvas>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-4 text-center text-white">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6" data-aos="fade-up">
+                Supramolecular Chemist
+                <span class="block text-amber-300 text-4xl md:text-6xl mt-2">Host-Guest Architect</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto" data-aos="fade-up" data-aos-delay="200">
+                Crafting molecular recognition, self-assembly, and dynamic systems beyond the covalent bond.
+            </p>
+            <div data-aos="fade-up" data-aos-delay="400">
+                <a href="#about" class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-bold rounded-full transition-all btn-glow shadow-xl">
+                    Enter the Supramolecular Realm
+                    <i class="fas fa-arrow-right ml-3"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-gradient-to-b from-slate-900 to-purple-950">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold text-violet-200 mb-4">About Me</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-violet-500 to-pink-500 mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div data-aos="fade-right">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-violet-600 to-pink-600 rounded-2xl blur opacity-75 group-hover:opacity-100 transition duration-1000"></div>
+                        <img src="https://via.placeholder.com/500x600?text=Your+Photo" alt="Profile" class="relative rounded-2xl shadow-2xl w-full border-4 border-violet-500/50">
+                    </div>
+                </div>
+
+                <div data-aos="fade-left">
+                    <h3 class="text-3xl font-bold mb-4 text-amber-300">Master of Non-Covalent Bonds</h3>
+                    <p class="text-lg mb-6 text-gray-300">
+                        I design <strong>host-guest systems</strong>, <strong>rotaxanes</strong>, <strong>catenanes</strong>, and <strong>self-healing materials</strong> using hydrogen bonding, π-π stacking, and metal coordination.
+                    </p>
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-center">
+                            <i class="fas fa-graduation-cap text-2xl text-pink-400 mr-4"></i>
+                            <div>
+                                <p class="font-semibold">PhD in Supramolecular Chemistry</p>
+                                <p class="text-gray-400">[Your University]</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-link text-2xl text-pink-400 mr-4"></i>
+                            <div>
+                                <p class="font-semibold">Core Expertise</p>
+                                <p class="text-gray-400">Molecular Recognition • Mechanical Bonds • Dynamic Covalent Chemistry</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-4 py-2 bg-violet-900/50 text-violet-300 rounded-full text-sm font-medium border border-violet-500">Rotaxanes</span>
+                        <span class="px-4 py-2 bg-pink-900/50 text-pink-300 rounded-full text-sm font-medium border border-pink-500">Catenanes</span>
+                        <span class="px-4 py-2 bg-amber-900/50 text-amber-300 rounded-full text-sm font-medium border border-amber-500">Self-Assembly</span>
+                        <span class="px-4 py-2 bg-purple-900/50 text-purple-300 rounded-full text-sm font-medium border border-purple-500">Stimuli-Responsive</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Section -->
+    <section id="research" class="py-20 bg-gradient-to-b from-purple-950 to-slate-900">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold text-violet-200 mb-4">Research Themes</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-violet-500 to-pink-500 mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Project 1: Host-Guest -->
+                <div class="card-hover bg-slate-800/50 rounded-2xl overflow-hidden shadow-lg border border-violet-500/30" data-aos="fade-up" data-aos-delay="100">
+                    <div class="h-48 bg-gradient-to-br from-violet-700 to-pink-700 flex items-center justify-center p-8">
+                        <svg class="w-24 h-24 text-amber-300" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="35" class="host-ring"/>
+                            <circle cx="50" cy="50" r="15" class="guest-dot"/>
+                            <circle cx="35" cy="35" r="8" fill="#ec4899"/>
+                            <circle cx="65" cy="65" r="8" fill="#ec4899"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-3 text-amber-300">Host-Guest Chemistry</h3>
+                        <p class="text-gray-300 mb-4">Calixarene-based receptors with K_a > 10⁶ M⁻¹ for anion sensing.</p>
+                        <button @click="activeModal = 'hg1'" class="text-pink-400 font-semibold hover:text-pink-300 flex items-center">
+                            Explore Binding
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project 2: Mechanical Bonds -->
+                <div class="card-hover bg-slate-800/50 rounded-2xl overflow-hidden shadow-lg border border-pink-500/30" data-aos="fade-up" data-aos-delay="200">
+                    <div class="h-48 bg-gradient-to-br from-pink-700 to-purple-700 flex items-center justify-center">
+                        <i class="fas fa-link text-6xl text-amber-300 opacity-90"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-3 text-amber-300">Rotaxanes & Catenanes</h3>
+                        <p class="text-gray-300 mb-4">Switchable molecular shuttles for nanoactuation.</p>
+                        <button @click="activeModal = 'mech1'" class="text-violet-400 font-semibold hover:text-violet-300 flex items-center">
+                            View Motion
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project 3: Self-Assembly -->
+                <div class="card-hover bg-slate-800/50 rounded-2xl overflow-hidden shadow-lg border border-amber-500/30" data-aos="fade-up" data-aos-delay="300">
+                    <div class="h-48 bg-gradient-to-br from-purple-700 to-indigo-700 flex items-center justify-center">
+                        <i class="fas fa-sitemap text-6xl text-pink-300 opacity-90"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold mb-3 text-amber-300">Dynamic Self-Assembly</h3>
+                        <p class="text-gray-300 mb-4">pH-responsive gels with adaptive mechanical properties.</p>
+                        <button @click="activeModal = 'self1'" class="text-amber-400 font-semibold hover:text-amber-300 flex items-center">
+                            See Transformation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Publications Section -->
+    <section id="publications" class="py-20 bg-gradient-to-b from-slate-900 to-purple-950">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold text-violet-200 mb-4">Publications</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-violet-500 to-pink-500 mx-auto"></div>
+            </div>
+
+            <div class="space-y-6 max-w-4xl mx-auto">
+                <div x-data="{ open: true }" class="bg-slate-800/50 border border-violet-500/30 rounded-xl overflow-hidden" data-aos="fade-up">
+                    <button @click="open = !open" class="w-full px-6 py-4 text-left font-semibold bg-gradient-to-r from-violet-900/50 to-pink-900/50 hover:from-violet-800/50 hover:to-pink-800/50 transition-colors flex justify-between items-center">
+                        <span class="text-amber-300">Angew. Chem. Int. Ed. (2025) – "A Light-Driven Molecular Shuttle..."</span>
+                        <i :class="open ? 'fa-chevron-up' : 'fa-chevron-down'" class="fas text-pink-400"></i>
+                    </button>
+                    <div x-show="open" x-transition class="px-6 py-4 bg-slate-900/50">
+                        <p class="text-gray-300 mb-3">Demonstrated 10⁴-fold rate enhancement in shuttling via photoisomerization.</p>
+                        <a href="#" class="text-pink-400 hover:underline font-medium">DOI: 10.1002/anie.2025#####</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-gradient-to-b from-purple-950 to-slate-900">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl md:text-5xl font-bold text-violet-200 mb-4">Connect</h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-violet-500 to-pink-500 mx-auto"></div>
+            </div>
+
+            <div class="max-w-2xl mx-auto" data-aos="fade-up" data-aos-delay="200">
+                <form class="space-y-6">
+                    <div><input type="text" placeholder="Name" class="w-full px-4 py-3 bg-slate-800/50 border border-violet-500/50 rounded-lg focus:ring-2 focus:ring-pink-500 text-white placeholder-gray-500"></div>
+                    <div><input type="email" placeholder="Email" class="w-full px-4 py-3 bg-slate-800/50 border border-violet-500/50 rounded-lg focus:ring-2 focus:ring-pink-500 text-white placeholder-gray-500"></div>
+                    <div><textarea rows="5" placeholder="Message" class="w-full px-4 py-3 bg-slate-800/50 border border-violet-500/50 rounded-lg focus:ring-2 focus:ring-pink-500 text-white placeholder-gray-500 resize-none"></textarea></div>
+                    <button type="submit" class="w-full py-4 bg-gradient-to-r from-violet-600 to-pink-600 text-white font-bold rounded-lg hover:from-violet-700 hover:to-pink-700 transition-all btn-glow shadow-xl">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-gray-400 py-12 border-t border-violet-500/20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="mb-4">© 2025 Dr. [Your Name] — Supramolecular Chemist</p>
+            <div class="flex justify-center space-x-6">
+                <a href="#" class="hover:text-amber-300"><i class="fab fa-linkedin text-2xl"></i></a>
+                <a href="#" class="hover:text-amber-300"><i class="fab fa-researchgate text-2xl"></i></a>
+                <a href="#" class="hover:text-amber-300"><i class="fab fa-google-scholar text-2xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <template x-teleport="body">
+        <div x-show="activeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" x-transition>
+            <div @click.away="activeModal = null" class="fixed inset-0 bg-black bg-opacity-70"></div>
+            <div class="relative bg-slate-900 rounded-2xl shadow-2xl max-w-2xl w-full p-8 border border-violet-500/50">
+                <button @click="activeModal = null" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+                <div x-show="activeModal === 'hg1'">
+                    <h3 class="text-2xl font-bold mb-4 text-amber-300">Host-Guest Recognition</h3>
+                    <p class="text-gray-300">A water-soluble calix[6]arene derivative with picomolar affinity for quaternary ammonium guests...</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Scripts -->
+    <script>
+        AOS.init({ duration: 800, once: true });
+        document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+            e.preventDefault();
+            document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+        }));
+
+        // Supramolecular Host-Guest Animation
+        class SupraDance {
+            constructor() {
+                this.canvas = document.getElementById('supra-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.hosts = [];
+                this.guests = [];
+                this.connections = [];
+                this.mouse = { x: 0, y: 0 };
+                this.init();
+                this.animate();
+                window.addEventListener('resize', () => this.resize());
+                window.addEventListener('mousemove', e => { this.mouse.x = e.clientX; this.mouse.y = e.clientY; });
+            }
+
+            init() {
+                this.resize();
+                this.createHosts();
+                this.createGuests();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            createHosts() {
+                const count = 6;
+                for (let i = 0; i < count; i++) {
+                    const angle = (i / count) * Math.PI * 2;
+                    const radius = 180 + Math.random() * 100;
+                    this.hosts.push({
+                        x: this.canvas.width / 2 + Math.cos(angle) * radius,
+                        y: this.canvas.height / 2 + Math.sin(angle) * radius,
+                        radius: 40 + Math.random() * 20,
+                        angle: angle,
+                        speed: 0.003 + Math.random() * 0.002,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            createGuests() {
+                this.guests = [];
+                this.connections = [];
+                this.hosts.forEach(host => {
+                    const guestCount = 2 + Math.floor(Math.random() * 2);
+                    for (let j = 0; j < guestCount; j++) {
+                        const guest = {
+                            x: host.x + (Math.random() - 0.5) * 20,
+                            y: host.y + (Math.random() - 0.5) * 20,
+                            radius: 6 + Math.random() * 4,
+                            hostId: this.hosts.indexOf(host),
+                            offsetAngle: Math.random() * Math.PI * 2,
+                            offsetDist: 15 + Math.random() * 10
+                        };
+                        this.guests.push(guest);
+                        this.connections.push({ host, guest });
+                    }
+                });
+            }
+
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Update positions
+                const time = Date.now() * 0.001;
+                this.hosts.forEach((host, i) => {
+                    host.angle += host.speed;
+                    host.x = this.canvas.width / 2 + Math.cos(host.angle + host.phase) * (180 + Math.sin(time) * 50);
+                    host.y = this.canvas.height / 2 + Math.sin(host.angle + host.phase) * (180 + Math.cos(time) * 50);
+                });
+
+                this.guests.forEach(guest => {
+                    const host = this.hosts[guest.hostId];
+                    const pulse = 0.5 + 0.5 * Math.sin(time * 3 + guest.offsetAngle);
+                    guest.x = host.x + Math.cos(time * 2 + guest.offsetAngle) * guest.offsetDist * pulse;
+                    guest.y = host.y + Math.sin(time * 2 + guest.offsetAngle) * guest.offsetDist * pulse;
+                });
+
+                // Draw connections (H-bonds, π-stacking)
+                this.connections.forEach(({ host, guest }) => {
+                    const dx = guest.x - host.x;
+                    const dy = guest.y - host.y;
+                    const dist = Math.hypot(dx, dy);
+                    const opacity = Math.max(0, 1 - dist / 80);
+
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(host.x, host.y);
+                    this.ctx.quadraticCurveTo(
+                        host.x + dx * 0.5, host.y + dy * 0.5 + 20 * Math.sin(time + guest.offsetAngle),
+                        guest.x, guest.y
+                    );
+                    this.ctx.strokeStyle = `rgba(251, 191, 36, ${opacity * 0.6})`; // Amber bonds
+                    this.ctx.lineWidth = 2;
+                    this.ctx.stroke();
+                });
+
+                // Draw hosts (macrocycles)
+                this.hosts.forEach(host => {
+                    const pulse = 0.9 + 0.1 * Math.sin(time * 4);
+                    this.ctx.beginPath();
+                    this.ctx.arc(host.x, host.y, host.radius * pulse, 0, Math.PI * 2);
+                    this.ctx.strokeStyle = `rgba(196, 181, 253, ${0.8})`; // Violet ring
+                    this.ctx.lineWidth = 3;
+                    this.ctx.stroke();
+
+                    // Inner cavity glow
+                    const gradient = this.ctx.createRadialGradient(host.x, host.y, 0, host.x, host.y, host.radius * 0.6);
+                    gradient.addColorStop(0, 'rgba(236, 72, 153, 0.3)');
+                    gradient.addColorStop(1, 'transparent');
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.fill();
+                });
+
+                // Draw guests
+                this.guests.forEach(guest => {
+                    this.ctx.beginPath();
+                    this.ctx.arc(guest.x, guest.y, guest.radius, 0, Math.PI * 2);
+                    this.ctx.fillStyle = '#fbbf24'; // Amber guest
+                    this.ctx.fill();
+                    this.ctx.strokeStyle = '#f472b6';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.stroke();
+                });
+
+                // Mouse interaction: attract guests
+                this.guests.forEach(guest => {
+                    const dx = guest.x - this.mouse.x;
+                    const dy = guest.y - this.mouse.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 200) {
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(guest.x, guest.y);
+                        this.ctx.lineTo(this.mouse.x, this.mouse.y);
+                        this.ctx.strokeStyle = `rgba(251, 191, 36, ${0.3 * (1 - dist/200)})`;
+                        this.ctx.stroke();
+                    }
+                });
+            }
+
+            animate() {
+                this.draw();
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => new SupraDance());
+    </script>
+</body>
+</html>
